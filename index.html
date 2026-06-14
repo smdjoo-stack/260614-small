@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>소그룹 나눔 — 온유한 자가 땅을 차지한다</title>
+<style>
+  :root {
+    --cmds-green: #134538;
+    --cmds-green-bright: #1d6450;
+    --cmds-pink: #E985A2;
+    --accent: var(--cmds-green);
+    --accent-on: #FFFFFF;
+
+    --bg: #FFFFFF;
+    --surface: #F6F8F7;
+    --surface-2: #EDF1EF;
+    --ink: #1B1B1B;
+    --muted: #5A635F;
+    --line: #E2E7E4;
+    --tint: rgba(19, 69, 56, 0.06);
+
+    --font-sans: "SF Pro Display", "SF Pro Text", "Pretendard", system-ui, sans-serif;
+    --font-display: "SF Pro Display", "Pretendard", sans-serif;
+    --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+  }
+  :root[data-theme="dark"] {
+    --accent: var(--cmds-pink);
+    --accent-on: #1B1B1B;
+
+    --bg: #121413;
+    --surface: #1A1D1B;
+    --surface-2: #22251F;
+    --ink: #ECEFEC;
+    --muted: #9AA39E;
+    --line: #2C302D;
+    --tint: rgba(233, 133, 162, 0.10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --accent: var(--cmds-pink);
+      --accent-on: #1B1B1B;
+      --bg: #121413;
+      --surface: #1A1D1B;
+      --surface-2: #22251F;
+      --ink: #ECEFEC;
+      --muted: #9AA39E;
+      --line: #2C302D;
+      --tint: rgba(233, 133, 162, 0.10);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+    text-wrap: pretty;
+    transition: background .3s ease, color .3s ease;
+  }
+
+  /* Sticky header */
+  header.bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.85rem 1.5rem;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: saturate(180%) blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar .brand {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    font-size: 0.95rem;
+  }
+  .bar .brand small {
+    display: block;
+    font-weight: 500;
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+  .toggle {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .2s, border-color .2s;
+  }
+  .toggle:hover { border-color: var(--accent); }
+
+  main { max-width: 720px; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
+
+  /* Hero */
+  .hero { margin-bottom: 2.6rem; }
+  .eyebrow {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 6vw, 3.1rem);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    margin: 0.6rem 0 0.9rem;
+    font-weight: 800;
+  }
+  .hero .meta {
+    font-size: 0.9rem;
+    color: var(--muted);
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .hero .meta b { color: var(--ink); font-weight: 600; }
+
+  /* Callout box: tint 배경 · label/title/body 3단 (no left-border) */
+  .callout {
+    background: var(--tint);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1.3rem 1.5rem;
+    margin: 1.8rem 0;
+  }
+  .callout .label {
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+  .callout p { margin: 0.35rem 0; }
+  .callout.scripture p {
+    font-size: 1.05rem;
+    line-height: 1.85;
+  }
+  .callout.scripture strong { color: var(--accent); }
+
+  /* Section / step */
+  section.step { margin-top: 3.2rem; }
+  .step-head {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 1.2rem;
+  }
+  .step-num {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--accent-on);
+    background: var(--accent);
+    border-radius: 8px;
+    padding: 0.28rem 0.7rem;
+    white-space: nowrap;
+  }
+  .step-head h2 {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+    margin: 0;
+    font-weight: 700;
+  }
+  .step-sub { color: var(--muted); margin: -0.3rem 0 1.1rem; }
+
+  h3 {
+    font-family: var(--font-display);
+    font-size: 1.18rem;
+    letter-spacing: -0.01em;
+    margin: 2rem 0 0.7rem;
+    font-weight: 700;
+  }
+  p { margin: 0 0 1.15rem; }
+  .lead { color: var(--accent); font-weight: 600; }
+
+  ol, ul { margin: 0 0 1.2rem; padding-left: 1.3rem; }
+  li { margin-bottom: 0.6rem; }
+  li::marker { color: var(--accent); }
+
+  /* Pull quote */
+  .pull {
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 4vw, 1.7rem);
+    line-height: 1.45;
+    letter-spacing: -0.02em;
+    color: var(--accent);
+    font-weight: 700;
+    text-align: center;
+    margin: 2rem 0;
+    padding: 1.4rem 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* Question groups */
+  .q-group { margin-bottom: 1.5rem; }
+  .q-label {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    background: var(--tint);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.22rem 0.7rem;
+    margin-bottom: 0.6rem;
+  }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; margin: 1.3rem 0 1.8rem; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+  th, td {
+    border-bottom: 1px solid var(--line);
+    padding: 0.7rem 0.9rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  thead th {
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    letter-spacing: 0.02em;
+    color: var(--accent);
+    border-bottom: 2px solid var(--accent);
+    white-space: nowrap;
+  }
+  tbody tr.highlight td {
+    background: var(--tint);
+    font-weight: 600;
+  }
+
+  /* Footer */
+  footer {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.86rem;
+  }
+  .tags { margin-bottom: 0.9rem; }
+  .tags span {
+    display: inline-block;
+    color: var(--accent);
+    background: var(--tint);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.22rem 0.75rem;
+    margin: 0.2rem 0.3rem 0 0;
+    font-size: 0.8rem;
+  }
+  .ref { line-height: 1.7; }
+</style>
+</head>
+<body>
+  <header class="bar">
+    <div class="brand">
+      소그룹 나눔
+      <small>온유한 자가 땅을 차지한다</small>
+    </div>
+    <button class="toggle" id="themeToggle" aria-label="테마 전환">라이트 / 다크</button>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div class="eyebrow">Matthew 5:3-6</div>
+      <h1>온유한 자가<br>땅을 차지한다</h1>
+      <div class="meta">
+        <span><b>본문</b> 마태복음 5:3-6</span>
+        <span><b>날짜</b> 2026-06-13</span>
+      </div>
+    </div>
+
+    <div class="callout scripture">
+      <div class="label">본문 · 마태복음 5:3-6</div>
+      <p>"심령이 가난한 자는 복이 있나니 천국이 그들의 것임이요<br>
+      애통하는 자는 복이 있나니 그들이 위로를 받을 것임이요<br>
+      <strong>온유한 자는 복이 있나니 그들이 땅을 기업으로 받을 것임이요</strong><br>
+      의에 주리고 목마른 자는 복이 있나니 그들이 배부를 것임이요"</p>
+    </div>
+
+    <div class="callout">
+      <div class="label">함께 나눌 핵심 메시지</div>
+      <p>우리는 모두 자신의 무가치함과 싸우고 있습니다. 하지만 하나님은 그 싸움 속에 있는 우리에게 <span class="lead">온유</span>를 가르쳐 주시고, 상황에 연연하지 않고 <span class="lead">의에 주리고 목마른 사람</span>으로 다시 세워 주십니다.</p>
+    </div>
+
+    <!-- 1단계 -->
+    <section class="step">
+      <div class="step-head">
+        <span class="step-num">1단계</span>
+        <h2>마음 열기</h2>
+      </div>
+      <p class="step-sub">부담 없이 한 가지씩 나눠 봅니다.</p>
+      <ol>
+        <li>요즘 나의 마음을 한 단어로 표현한다면 무엇입니까? 그 이유도 짧게 나눠 주세요.</li>
+        <li>살아오면서 "이것만큼은 나만의 보물"이라고 느꼈던 것이 있다면 무엇입니까?</li>
+      </ol>
+    </section>
+
+    <!-- 2단계 -->
+    <section class="step">
+      <div class="step-head">
+        <span class="step-num">2단계</span>
+        <h2>말씀으로 들어가기</h2>
+      </div>
+      <p>목회는 행복했지만, 동시에 끊임없는 <span class="lead">싸움의 시간</span>이기도 했습니다. 그가 붙잡은 것은 '밭에 감추인 보화'(마 13:44), 곧 나만 발견한 보물 같은 복음이었습니다. 그러나 그 길에도 싸움은 있었습니다. 재정의 어려움과 능력의 부족, 더딘 성장 앞에서 "나는 가치 없는 사람인가" 묻게 되었고, 하나님의 은혜조차 늘 뒤에서 살짝 밀어주시는 느낌이었습니다.</p>
+
+      <p>산상수훈의 네 복으로 자신을 비춰 보던 그는 깨닫습니다. "나는 심령이 가난한 자가 아니라, 하나님을 빼앗겨 애통하던 사람이었구나." 그 자리에서 만난 것이 <span class="lead">'온유'</span>입니다. 온유는 부드러운 성격이 아니라, 자신의 판단을 내려놓고 모든 것을 하나님께 맡기며 그분을 신뢰하는 것입니다. 이를 완전히 사신 분이 예수님이시기에, 온유를 구하는 것은 곧 예수님을 닮고 싶다는 고백입니다.</p>
+
+      <p>마침내 하나님은 애통하던 그를 더 이상 뒤에서 밀지 않으시고 <span class="lead">앞에서 끌어다 놓으시며</span> 말씀하십니다.</p>
+      <p class="pull">"연연해 하지 말고,<br>의에 주리고 목마른 자가 되라."</p>
+    </section>
+
+    <!-- 3단계 -->
+    <section class="step">
+      <div class="step-head">
+        <span class="step-num">3단계</span>
+        <h2>나눔 질문</h2>
+      </div>
+      <p class="step-sub">마음을 열고 솔직하게 나눠 봅니다. (정답이 아니라 <strong>나의 이야기</strong>를 나누는 시간입니다.)</p>
+
+      <div class="q-group">
+        <span class="q-label">소명과 보화</span>
+        <ol>
+          <li>나에게 "밭에 감추인 보화"는 무엇입니까? 처음 그 보화를 발견했을 때의 감격이 지금도 남아 있습니까?</li>
+        </ol>
+      </div>
+
+      <div class="q-group">
+        <span class="q-label">무가치함과의 싸움</span>
+        <ol>
+          <li>나는 주로 무엇과 싸우고 있습니까? (재정, 능력 부족, 비교하는 마음, 더딘 성장, 빼앗긴 기쁨 등)</li>
+          <li>"나는 별 가치가 없는 사람인가" 하는 마음이 들 때, 나는 보통 어떻게 반응합니까?</li>
+        </ol>
+      </div>
+
+      <div class="q-group">
+        <span class="q-label">4복으로 비춰 본 나</span>
+        <ol>
+          <li>네 가지 복(심령이 가난한 자 / 애통하는 자 / 온유한 자 / 의에 주리고 목마른 자) 중에서 지금 나의 상태를 가장 잘 보여 주는 것은 무엇입니까? 그 이유를 나눠 주세요.</li>
+        </ol>
+      </div>
+
+      <div class="q-group">
+        <span class="q-label">온유</span>
+        <ol>
+          <li>"온유 = 모든 판단을 하나님께 맡기고 그분의 방식을 신뢰하는 것"이라는 정의를 들었을 때, 내 삶에서 아직 내려놓지 못하고 붙잡고 있는 판단이나 정당함은 무엇입니까?</li>
+        </ol>
+      </div>
+
+      <div class="q-group">
+        <span class="q-label">의에 주리고 목마름</span>
+        <ol>
+          <li>요즘 나의 시선은 <strong>나의 상황</strong>과 <strong>주의 일</strong> 중 어디에 더 머물러 있습니까? 시선을 주께 두기 위해 한 가지 결단한다면 무엇이겠습니까?</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 4단계 -->
+    <section class="step">
+      <div class="step-head">
+        <span class="step-num">4단계</span>
+        <h2>삶으로 적용하기</h2>
+      </div>
+      <div class="callout">
+        <div class="label">이번 주 실천</div>
+        <ul>
+          <li><strong>연연하지 않기</strong> — 이번 한 주, 나를 흔드는 한 가지 상황을 정해 그것을 하나님께 맡기는 기도를 매일 드려 봅니다.</li>
+          <li><strong>갈망 회복하기</strong> — 빼앗긴 기쁨을 회복하기 위해, 하루 10분이라도 하나님을 갈망하는 시간을 정해 봅니다.</li>
+          <li><strong>서로 세워 주기</strong> — 지쳐 있는 공동체의 한 사람에게 위로의 연락(문자·전화)을 건넵니다.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5단계 -->
+    <section class="step">
+      <div class="step-head">
+        <span class="step-num">5단계</span>
+        <h2>함께 기도하기</h2>
+      </div>
+      <div class="callout scripture">
+        <p>온유한 사람은 복이 있다. 그들이 땅을 차지할 것이다.<br>
+        의에 주리고 목마른 사람은 복이 있다. 그들이 배부를 것이다.</p>
+      </div>
+      <p>다음 제목으로 함께, 그리고 서로를 위해 기도합니다.</p>
+      <ol>
+        <li><strong>소명의 회복</strong> — 처음 부르심의 감격과 기쁨, "밭에 감추인 보화"를 발견했던 그 마음을 잃지 않게 하소서.</li>
+        <li><strong>무가치함에서의 자유</strong> — 비교하는 마음에서 벗어나, 주님의 인정만으로 충분함을 알게 하시고, 각자에게 주신 은사로 감사하게 하소서.</li>
+        <li><strong>온유함을 허락하소서</strong> — 나의 판단과 정당함을 내려놓고, 상황에 연연하지 않고 주님의 돌보심을 신뢰하게 하소서.</li>
+        <li><strong>의에 주리고 목마른 자</strong> — 시선이 나의 상황이 아니라 주의 일에 향하게 하시고, 빼앗긴 기쁨을 회복하여 다시 하나님을 갈망하게 하소서.</li>
+        <li><strong>서로를 위하여</strong> — 지쳐 있는 동역자들에게 위로와 새 힘을 주시고, 함께 걸어가는 우리 공동체가 서로의 힘이 되게 하소서.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>
+    <div class="tags">
+      <span>#소그룹</span><span>#나눔</span><span>#팔복</span><span>#온유</span>
+    </div>
+    <p class="ref">본문 마태복음 5:3-6 · 13:44 / 시편 37편 / 마태복음 11:29 / 빌립보서 2:6-11</p>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var btn = document.getElementById('themeToggle');
+      var saved = localStorage.getItem('cmds-theme');
+      if (saved) root.setAttribute('data-theme', saved);
+
+      function current() {
+        var attr = root.getAttribute('data-theme');
+        if (attr) return attr;
+        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      btn.addEventListener('click', function () {
+        var next = current() === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('cmds-theme', next);
+      });
+    })();
+  </script>
+</body>
+</html>
